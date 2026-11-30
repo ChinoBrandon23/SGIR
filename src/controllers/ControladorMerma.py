@@ -38,7 +38,7 @@ class ControladorMerma:
         self.vista.input_menu_filtros.agregar_escuchante(self.evaluar_seleccion_busqueda_av)
 
         # Para cambiar página
-        self.vista.input_menu_merma.agregar_escuchante(self.cambiar_pagina_lista_compras)
+        self.vista.input_menu_merma.agregar_escuchante(self.cambiar_pagina_lista_mermas)
         self.vista.input_seleccion_insumos.agregar_escuchante(self.cambiar_pagina_lista_insumos)
         self.vista.input_seleccion_tipo_merma.agregar_escuchante(self.cambiar_pagina_lista_tipos_merma)
         self.vista.input_seleccion_platillo.agregar_escuchante(self.cambiar_pagina_lista_platillos)
@@ -52,7 +52,7 @@ class ControladorMerma:
             self.mermas_a_mostrar = self.servicio_merma.obtener_mermas()
 
         self.vista.mostrar_toda_merma(self.pagina_actual_lista_mermas,
-                                      self.obtener_total_paginas(self.mermas_a_mostrar))
+                                      self.obtener_total_paginas_lista_merma(self.mermas_a_mostrar))
 
         if lista_mermas is None:
             lista_mermas, hay_prox_pag = self.paginar_lista_merma(self.mermas_a_mostrar,
@@ -63,7 +63,7 @@ class ControladorMerma:
         else:
             consola_size = self.vista.console.size[1]
             size_sin_prompt = consola_size - 6
-            lineas_disp = size_sin_prompt - 10  # mismo valor que paginar_lista_merma()
+            lineas_disp = size_sin_prompt - 6  # mismo valor que paginar_lista_merma()
 
             idx_ui = (self.pagina_actual_lista_mermas - 1) * lineas_disp
 
@@ -145,10 +145,10 @@ class ControladorMerma:
 
     def evaluar_seleccion_menu_merma(self, seleccion):
         match seleccion:
+            # case "1":
+            #     # Aquí debería obtener la lista de todos los platillos y pasarla
+            #     self.vista.mostrar_abrir_detalles_prompt(self.mermas_a_mostrar)
             case "1":
-                # Aquí debería obtener la lista de todos los platillos y pasarla
-                self.vista.mostrar_abrir_detalles_prompt(self.mermas_a_mostrar)
-            case "2":
                 # Aquí registra merma
                 self.mostrar_formulario_registrar_merma()
                 self.vista.refrescar_pantalla()
@@ -257,7 +257,7 @@ class ControladorMerma:
 
                 else:
                     self.mostrar_lista_mermas()
-            case "3":
+            case "2":
                 self.vista.crear_banda_opciones_busqueda_av()
                 self.vista.refrescar_pantalla()
                 self.vista.mostrar_opciones_busqueda_av_prompt()
@@ -514,7 +514,7 @@ class ControladorMerma:
                 # vuelve al menú
                 self.cancelar_edicion_actual()
 
-    def cambiar_pagina_lista_compras(self, mov):
+    def cambiar_pagina_lista_mermas(self, mov):
         if mov == ",":
             if self.pagina_actual_lista_mermas == 1:
                 self.vista.mostrar_mensaje_no_pagina_anterior()
@@ -542,17 +542,17 @@ class ControladorMerma:
                 self.vista.mostrar_mensaje_no_pagina_anterior()
             else:
                 self.pagina_actual_lista_insumos -= 1
-                pagina, hay_sig_pag = self.paginar_lista_merma(lista_insumo, self.pagina_actual_lista_insumos)
+                pagina, hay_sig_pag = self.paginar_lista_detalles(lista_insumo, self.pagina_actual_lista_insumos)
                 total_pag = self.obtener_total_paginas_detalles(lista_insumo)
                 self.vista.mostrar_insumos_disponibles(pagina, self.pagina_actual_lista_insumos, total_pag)
 
         elif mov == ".":
-            pagina, sig_pag  = self.paginar_lista_merma(lista_insumo, self.pagina_actual_lista_insumos)
+            pagina, sig_pag  = self.paginar_lista_detalles(lista_insumo, self.pagina_actual_lista_insumos)
             if sig_pag is False:
                 self.vista.mostrar_mensaje_no_pagina_siguiente()
             else:
                 self.pagina_actual_lista_insumos += 1
-                pagina, hay_sig_pag = self.paginar_lista_merma(lista_insumo, self.pagina_actual_lista_insumos)
+                pagina, hay_sig_pag = self.paginar_lista_detalles(lista_insumo, self.pagina_actual_lista_insumos)
                 total_pag = self.obtener_total_paginas_detalles(lista_insumo)
                 self.vista.mostrar_insumos_disponibles(pagina, self.pagina_actual_lista_insumos, total_pag)
 
@@ -566,17 +566,17 @@ class ControladorMerma:
                 self.vista.mostrar_mensaje_no_pagina_anterior()
             else:
                 self.pagina_actual_tipos_merma -= 1
-                pagina, hay_sig_pag = self.paginar_lista_merma(lista_merma, self.pagina_actual_tipos_merma)
+                pagina, hay_sig_pag = self.paginar_lista_detalles(lista_merma, self.pagina_actual_tipos_merma)
                 total_pag = self.obtener_total_paginas_detalles(lista_merma)
                 self.vista.mostrar_platillos_disponibles(pagina, self.pagina_actual_tipos_merma, total_pag)
 
         elif mov == ".":
-            pagina, sig_pag  = self.paginar_lista_merma(lista_merma, self.pagina_actual_tipos_merma)
+            pagina, sig_pag  = self.paginar_lista_detalles(lista_merma, self.pagina_actual_tipos_merma)
             if sig_pag is False:
                 self.vista.mostrar_mensaje_no_pagina_siguiente()
             else:
                 self.pagina_actual_tipos_merma += 1
-                pagina, hay_sig_pag = self.paginar_lista_merma(lista_merma, self.pagina_actual_tipos_merma)
+                pagina, hay_sig_pag = self.paginar_lista_detalles(lista_merma, self.pagina_actual_tipos_merma)
                 total_pag = self.obtener_total_paginas_detalles(lista_merma)
                 self.vista.mostrar_platillos_disponibles(pagina, self.pagina_actual_tipos_merma, total_pag)
 
@@ -622,7 +622,7 @@ class ControladorMerma:
         consola_size = self.vista.console.size[1]
         size_sin_prompt = consola_size - 6
 
-        lineas_disp = size_sin_prompt - 10
+        lineas_disp = size_sin_prompt - 6
 
         idx_inicio = (num_pag - 1) * lineas_disp
         idx_final = idx_inicio + lineas_disp
@@ -645,11 +645,11 @@ class ControladorMerma:
 
         return math.ceil(len(items) / lineas_disp)
 
-    def obtener_total_paginas(self, items: list):
+    def obtener_total_paginas_lista_merma(self, items: list):
         consola_size = self.vista.console.size[1]
         size_sin_prompt = consola_size - 6
 
-        lineas_disp = size_sin_prompt - 10  # mismo valor que paginar_lista_merma()
+        lineas_disp = size_sin_prompt - 6  # mismo valor que paginar_lista_merma()
 
         if len(items) == 0:
             return 1

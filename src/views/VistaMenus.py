@@ -485,7 +485,7 @@ class VistaMenus(VistaBase):
 
         while not fecha_final or len(fecha_final) == 0:
             self.refrescar_pantalla()
-            fecha_final = Prompt.ask("[bold yellow]Ingresa la fecha final de búsqueda en el sigueinte formato: [[bold green]dd-mm-yyyy[/bold green]][/bold yellow]")
+            fecha_final = Prompt.ask("[bold yellow]Ingresa la fecha final de búsqueda en el siguiente formato: [[bold green]dd-mm-yyyy[/bold green]][/bold yellow]")
 
         return fecha_inicial, fecha_final
 

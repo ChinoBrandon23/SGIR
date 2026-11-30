@@ -477,7 +477,7 @@ class VistaVentas(VistaBase):
 
         while len(cantidad) == 0:
             self.refrescar_pantalla()
-            cantidad = Prompt.ask("[bold yellow]Ingresa la nueva cantidad para este consumo[/bold yellow]")
+            cantidad = Prompt.ask("[bold yellow]Ingresa la nueva cantidad de platillos para este consumo[/bold yellow]")
 
             if len(cantidad):
                 confirmacion = Prompt.ask(f"[bold yellow]Confirma la nueva cantidad: [italic white]{cantidad}[/italic white][/bold yellow]")
@@ -520,7 +520,7 @@ class VistaVentas(VistaBase):
 
         while len(fecha) == 0:
             self.refrescar_pantalla()
-            fecha = Prompt.ask("Para comenzar, ingresa la fecha en que se realizó la venta o 0 para cancelar")
+            fecha = Prompt.ask("Para comenzar, ingresa la fecha en que se realizó la venta en el siguiente formato: [[bold green]dd-mm-yyyy[/bold green]] o 0 para cancelar")
             if fecha == "0":
                 return None
 

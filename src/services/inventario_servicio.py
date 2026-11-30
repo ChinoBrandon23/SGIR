@@ -1,3 +1,4 @@
+import datetime
 import random
 
 import mysql.connector
@@ -199,6 +200,20 @@ class InventarioServicio:
             return self._insumo_dao.obtener_insumo_nombre_marca(nombre, marca)
         except mysql.connector.Error as err:
             raise ValueError(f'Servicio: Error al obtener insumo: {err}\n')
+
+    def lote_a_expirar(self, insumo_id:int) -> bool:
+        try:
+            detalles = self._compra_dao.obtener_detalles_compras_por_insumo(insumo_id)
+
+            for detalle in detalles:
+                if detalle.cantidad_actual > 0:
+                    caducidad_date_obj = datetime.date.strptime(detalle.fecha_caducidad, "%d-%m-%Y")
+                    if (caducidad_date_obj - datetime.date.today()).days <= 3:
+                        return True
+
+            return False
+        except mysql.connector.Error as err:
+            raise ValueError(f'Servicio: Error al obtener detalle de compras: {err}\n')
 
     #def crear_insumo2(self, insumo:Insumo):
     #    try:

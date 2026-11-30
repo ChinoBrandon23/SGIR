@@ -58,7 +58,7 @@ class ControladorPlatillos:
         else:
             consola_size = self.vista.console.size[1]
             size_sin_prompt = consola_size - 6
-            lineas_disp = size_sin_prompt - 9
+            lineas_disp = size_sin_prompt - 6
 
             idx_ui = (self.pagina_actual_lista_platillos - 1) * lineas_disp
 
@@ -386,7 +386,7 @@ class ControladorPlatillos:
         consola_size = self.vista.console.size[1]
         size_sin_prompt = consola_size - 6
 
-        lineas_disp = size_sin_prompt - 9
+        lineas_disp = size_sin_prompt - 6
 
         idx_inicio = (num_pag - 1) * lineas_disp
         idx_final = idx_inicio + lineas_disp
@@ -482,7 +482,7 @@ class ControladorPlatillos:
         consola_size = self.vista.console.size[1]
         size_sin_prompt = consola_size - 6
 
-        lineas_disp = size_sin_prompt - 9
+        lineas_disp = size_sin_prompt - 6
 
         total = math.ceil(len(items) / lineas_disp)
 

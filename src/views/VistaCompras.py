@@ -669,7 +669,7 @@ class VistaCompras(VistaBase):
 
         while len(cantidad) == 0:
             self.refrescar_pantalla()
-            cantidad = Prompt.ask("[bold yellow]Ingresa la cantidad comprada del insumo[/bold yellow]")
+            cantidad = Prompt.ask("[bold yellow]Ingresa la cantidad (sin unidad de medida) comprada del insumo[/bold yellow]")
 
             if len(cantidad):
                 confirmacion = Prompt.ask(
@@ -849,7 +849,7 @@ class VistaCompras(VistaBase):
 
         while len(cantidad) == 0:
             self.refrescar_pantalla()
-            cantidad = Prompt.ask("[bold yellow]Ingresa la nueva cantidad comprada para este insumo[/bold yellow]")
+            cantidad = Prompt.ask("[bold yellow]Ingresa la nueva cantidad (sin unidad de medida) comprada para este insumo[/bold yellow]")
 
             if len(cantidad):
                 confirmacion = Prompt.ask(f"[bold yellow]Confirma la nueva cantidad: [italic white]{cantidad}[/italic white][/bold yellow]", choices=["S", "N"])

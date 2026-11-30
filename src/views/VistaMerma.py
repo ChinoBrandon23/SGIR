@@ -100,7 +100,7 @@ class VistaMerma(VistaBase):
 
         self.layout["panel_merma"].size = 5
 
-        panel = Panel(renderable=f"[bold yellow]Merma #{str(merma.num) if merma and merma.num != 0 else "-"}\n"
+        panel = Panel(renderable=f"[bold white]Merma #{str(merma.num) if merma and merma.num != 0 else "-"}\n"
                                  f"[bold white]Fecha:[/bold white] {"[bold red]" if "fecha" in datos_editados else ""}"
                                  f"{(self._formatear_fecha(merma.fecha)) if merma else ""}{"[/bold red]" if "fecha" in datos_editados else ""}\n"
                                  f"[bold white]Tipo de merma:[/bold white] {"[bold red]" if "tipo" in datos_editados else ""}{(str(merma.tipo_merma.nombre)) if merma else ""}"
@@ -115,14 +115,14 @@ class VistaMerma(VistaBase):
         self.layout["tabla_detalles"].update(Align.center(self.tabla_detalles, vertical="middle"))
 
     def llenar_tabla_detalles_merma(self, merma_obj:Merma, datos_editados=None):
-        self.tabla_detalles.add_row( f"{"[bold yellow]"}"
+        self.tabla_detalles.add_row( f"{"[white]"}"
                                      f"{merma_obj.insumo.nombre if merma_obj.insumo.num != 0 else datos_editados["platillo_merma"].nombre}",
-                                         f"{"[bold red]" if datos_editados and "cantidad" in datos_editados else "[bold yellow]"}"
-                                         f"{str(merma_obj.cantidad)}{"[/bold red]" if datos_editados and "cantidad" in datos_editados else "[/bold yellow]"}",
-                                         f"{"[bold red]" if datos_editados and "unidad_medida" in datos_editados else "[bold yellow]"}"
-                                         f"{merma_obj.unidad_medida}{"[/bold red]" if datos_editados and "unidad_medida" in datos_editados else "[/bold yellow]"}",
-                                         f"{"[bold red]" if datos_editados and "descripcion" in datos_editados else "[bold yellow]"}"
-                                         f"{merma_obj.descripcion}{"[/bold red]" if datos_editados and "descripcion" in datos_editados else "[/bold yellow]"}")
+                                         f"{"[bold red]" if datos_editados and "cantidad" in datos_editados else "[white]"}"
+                                         f"{str(merma_obj.cantidad)}{"[/bold red]" if datos_editados and "cantidad" in datos_editados else "[/white]"}",
+                                         f"{"[bold red]" if datos_editados and "unidad_medida" in datos_editados else "[white]"}"
+                                         f"{merma_obj.unidad_medida}{"[/bold red]" if datos_editados and "unidad_medida" in datos_editados else "[/white]"}",
+                                         f"{"[bold red]" if datos_editados and "descripcion" in datos_editados else "[white]"}"
+                                         f"{merma_obj.descripcion}{"[/bold red]" if datos_editados and "descripcion" in datos_editados else "[/white]"}")
 
     def mostrar_tipos_merma_disponibles(self, lista_tipo_merma:list[TipoMerma], pag_actual, total_pag):
         self.refrescar_pantalla()
@@ -222,9 +222,9 @@ class VistaMerma(VistaBase):
 
         self.layout["panel_merma"].size = 5
 
-        panel = Panel(renderable=f"[bold yellow]Merma #{str(merma.num) if merma and merma.num != 0 else "-"}\n"
-                                 f"Fecha: {(self._formatear_fecha(merma.fecha)) if merma else ""}\n"
-                                 f"Tipo de merma: {(str(merma.tipo_merma.nombre)) if merma else ""}")
+        panel = Panel(renderable=f"Merma #{str(merma.num) if merma and merma.num != 0 else "-"}\n"
+                                 f"Fecha: {f"[bold red]{(self._formatear_fecha(merma.fecha))}[/bold red]" if merma else ""}\n"
+                                 f"Tipo de merma: {f"[bold red]{(str(merma.tipo_merma.nombre))}[/bold red]" if merma else ""}")
 
         panel.height = 5
 
@@ -239,9 +239,9 @@ class VistaMerma(VistaBase):
     def crear_banda_opciones_principal(self):
         opciones_columna = Columns()
         opciones = ["[bold yellow]Opciones:[/bold yellow]",
-                    "[1] Ver detalles de merma",
-                    "[2] Registrar merma",
-                    "[3] Búsqueda avanzada",
+                    # "[1] Ver detalles de merma",
+                    "[1] Registrar merma",
+                    "[2] Búsqueda avanzada",
                     "[M] Volver al menú"]
 
         opciones_columna.expand = True
@@ -275,7 +275,7 @@ class VistaMerma(VistaBase):
                     "[2] Por tipo de merma",
                     "[3] Por insumo",
                     "[4] Mostrar todo",
-                    "[M] Volver al menú"]
+                    "[5] Volver"]
 
         opciones_columna.expand = True
 
@@ -309,7 +309,7 @@ class VistaMerma(VistaBase):
     def mostrar_menu_merma_prompt(self):
         self.refrescar_pantalla()
         self.input_menu_merma.imprimir("Selecciona una opción o cambia de página [',' '.']",
-                                       choices=["1", "2", "3", "m", ",", "."],
+                                       choices=["1", "2", "m", ",", "."],
                                        show_choices=False)
 
         if not self.input_menu_merma.user_input or self.input_menu_merma.user_input == "," or self.input_menu_merma.user_input == ".":
@@ -336,7 +336,7 @@ class VistaMerma(VistaBase):
     def mostrar_opciones_busqueda_av_prompt(self):
         self.refrescar_pantalla()
         self.input_menu_filtros.imprimir("Selecciona una opción o cambia de página [',' '.']",
-                                         choices=["1", "2", "3", "4", ",", "."],
+                                         choices=["1", "2", "3", "4", "5", ",", "."],
                                          show_choices=False)
 
         if not self.input_menu_filtros.user_input or self.input_menu_filtros.user_input == "," or self.input_menu_filtros.user_input == ".":
@@ -449,7 +449,7 @@ class VistaMerma(VistaBase):
 
         while not cantidad or len(cantidad) == 0:
             self.refrescar_pantalla()
-            cantidad = Prompt.ask("[bold yellow]Ingresa la nueva cantidad de merma[/bold yellow]")
+            cantidad = Prompt.ask("[bold yellow]Ingresa la nueva cantidad (sin unidad de medida) de merma[/bold yellow]")
 
         self.refrescar_pantalla()
         confirmacion = Prompt.ask(f"[bold yellow]Confirmar nueva cantidad [italic white]{cantidad}[/italic white][/bold yellow]", choices=["S", "N"])
@@ -479,7 +479,7 @@ class VistaMerma(VistaBase):
 
         while not cantidad or len(cantidad) == 0:
             self.refrescar_pantalla()
-            cantidad = Prompt.ask("[bold yellow]Ingresa la nueva cantidad de merma[/bold yellow]")
+            cantidad = Prompt.ask("[bold yellow]Ingresa la nueva cantidad (sin unidad de medida) de merma[/bold yellow]")
 
         self.refrescar_pantalla()
         confirmacion = Prompt.ask("[bold yellow]Confirmar nueva cantidad[/bold yellow]", choices=["S", "N"])

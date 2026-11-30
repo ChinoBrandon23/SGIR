@@ -282,7 +282,7 @@ class VistaRecetas(VistaBase):
                                          choices=["1", "2", "3", "m", ",", "."],
                                          show_choices=False)
 
-        if self.input_menu_recetas.user_input is None:
+        if self.input_menu_recetas.user_input is None or self.input_menu_recetas.user_input == "." or self.input_menu_recetas.user_input == ",":
             self.mostrar_menu_recetas_prompt()
 
     def mostrar_abrir_detalles_prompt(self, lista_recetas:list[Receta]):
@@ -300,7 +300,7 @@ class VistaRecetas(VistaBase):
                                           choices=["1", "2", "3", "m", ",", "."],
                                           show_choices=False)
 
-        if self.input_menu_detalles.user_input is None:
+        if self.input_menu_detalles.user_input is None or self.input_menu_detalles.user_input == "," or self.input_menu_detalles.user_input == ".":
             self.mostrar_opciones_detalles_prompt()
 
     def mostrar_opciones_busqueda_av_prompt(self):
@@ -328,7 +328,7 @@ class VistaRecetas(VistaBase):
                                                choices=["1", "2", "3", "4", "5", "6", "m", ",", "."],
                                                show_choices=False)
 
-        if self.input_menu_editar_receta.user_input is None:
+        if self.input_menu_editar_receta.user_input is None or self.input_menu_editar_receta.user_input == "." or self.input_menu_editar_receta.user_input == ",":
             self.mostrar_opciones_editar_prompt()
 
     def mostrar_editar_nombre_prompt(self):
@@ -442,7 +442,7 @@ class VistaRecetas(VistaBase):
 
         while len(cantidad) == 0:
             self.refrescar_pantalla()
-            cantidad = Prompt.ask("[bold yellow]Ingresa la cantidad para este ingrediente[/bold yellow]")
+            cantidad = Prompt.ask("[bold yellow]Ingresa la cantidad (sin unidad de medida) para este ingrediente[/bold yellow]")
 
         return cantidad
 
@@ -465,6 +465,7 @@ class VistaRecetas(VistaBase):
         return unidad_m
 
     def mostrar_borrar_ingrediente_prompt(self, opciones):
+        self.refrescar_pantalla()
         if len(opciones) == 0:
             rich.print("[bold green]Error: No hay ingredientes para borrar, volviendo al menú editar...[/bold green]")
             time.sleep(5)
@@ -488,8 +489,7 @@ class VistaRecetas(VistaBase):
                                             choices=["1", "2", "3", "4", ",", "."],
                                             show_choices=False)
 
-        if self.input_menu_editar_ing.user_input is None:
-            self.refrescar_pantalla()
+        if self.input_menu_editar_ing.user_input is None or self.input_menu_editar_ing.user_input == "," or self.input_menu_editar_ing.user_input == ".":
             self.mostrar_opciones_editar_ing_prompt()
 
     def mostrar_opciones_editar_inst_prompt(self):
@@ -498,8 +498,7 @@ class VistaRecetas(VistaBase):
                                              choices=["1", "2", "3", "4", ",", "."],
                                              show_choices=False)
 
-        if self.input_menu_editar_inst.user_input is None:
-            self.refrescar_pantalla()
+        if self.input_menu_editar_inst.user_input is None or self.input_menu_editar_inst.user_input == "," or self.input_menu_editar_inst.user_input == ".":
             self.mostrar_opciones_editar_inst_prompt()
 
     def mostrar_agregar_instruccion_prompt(self):

@@ -52,6 +52,8 @@ class VistaInventario(VistaBase):
         self.configurar_tabla_insumos()
         self.tabla_detalles = Table(title="Detalles")
         self.configurar_tabla_detalles()
+        self.tabla_busqueda_por_tipo = Table()
+        self.configurar_tabla_insumos_por_tipo()
 
         self.crear_banda_opciones_principal()
 
@@ -66,31 +68,37 @@ class VistaInventario(VistaBase):
         self.mostrar_conteo_paginas(pag_actual, total_pag)
 
     def configurar_tabla_insumos(self):
-        columnas = ["#", "Nombre", "Tipo de insumo", "Marca", "Umbral", "Stock (kg/lt)", "Alerta"]
+        columnas = ["#", "Nombre", "Tipo de insumo", "Marca", "Umbral", "Stock (kg/lt)", "Alertas"]
 
         for columna in columnas:
             self.tabla_inventario.add_column(columna)
 
-    def crear_elemento_tabla_insumos(self, insumo: Insumo, alerta_stock:bool, idx:int):
+    def crear_elemento_tabla_insumos(self, insumo: Insumo, alerta_stock:bool, alerta_cad:bool, idx:int):
         if alerta_stock:
-            celda_alerta = "[bold red]:warning: Stock bajo[/bold red]"
+            celda_alerta = f"[bold red]:warning: Stock bajo[/bold red]{" " if alerta_cad else ""}"
         else:
             celda_alerta = ""
+
+        if alerta_cad:
+            celda_alerta += "[bold orange3]:warning: Caducidad[/bold orange3]"
 
         self.tabla_inventario.add_row(str(idx), insumo.nombre, insumo.tipo_insumo.nombre,
                                       insumo.marca.nombre,str(insumo.umbral), str(insumo.stock), celda_alerta)
 
     def configurar_tabla_insumos_por_tipo(self):
-        columnas = ["#", "Nombre", "Marca", "Umbral", "Stock (kg/lt)", "Alerta"]
+        columnas = ["#", "Nombre", "Marca", "Umbral", "Stock (kg/lt)", "Alertas"]
 
         for columna in columnas:
             self.tabla_busqueda_por_tipo.add_column(columna)
 
-    def crear_elemento_tabla_por_tipo(self, insumo: Insumo, alerta_stock:bool, idx:int):
+    def crear_elemento_tabla_por_tipo(self, insumo: Insumo, alerta_stock:bool, alerta_cad:bool, idx:int):
         if alerta_stock:
-            celda_alerta = "[bold red]:warning: Stock bajo[/bold red]"
+            celda_alerta = f"[bold red]:warning: Stock bajo[/bold red]{" " if alerta_cad else ""}"
         else:
             celda_alerta = ""
+
+        if alerta_cad:
+            celda_alerta += "[bold orange3]:warning: Caducidad[/bold orange3]"
 
         self.tabla_busqueda_por_tipo.add_row(str(idx), insumo.nombre, insumo.marca.nombre, str(insumo.umbral),
                                       str(insumo.stock), celda_alerta)
@@ -136,7 +144,8 @@ class VistaInventario(VistaBase):
 
     def llenar_tabla_detalles(self, lista_detalles:list[DetalleCompra]):
         for detalle in lista_detalles:
-            self.tabla_detalles.add_row(str(detalle.fecha_compra), str(detalle.cantidad_actual), detalle.unidad_medida, str(detalle.fecha_caducidad), str(detalle.monto_unitario), str(detalle.importe))
+            if detalle.cantidad_actual > 0:
+                self.tabla_detalles.add_row(str(detalle.fecha_compra), str(detalle.cantidad_actual), detalle.unidad_medida, str(detalle.fecha_caducidad), str(detalle.monto_unitario), str(detalle.importe))
 
     def crear_banda_opciones_principal(self):
         opciones_columna = Columns()

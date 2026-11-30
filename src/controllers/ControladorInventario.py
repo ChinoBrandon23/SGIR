@@ -75,12 +75,14 @@ class ControladorInventario:
             else:
                 stock_bajo = True
 
+            caducidad_prox = self.servicio.lote_a_expirar(insumo.num)
+
             if codigo_busqueda == 0:
                 idx_ui += 1
-                self.vista.crear_elemento_tabla_insumos(insumo, alerta_stock=stock_bajo, idx=idx_ui)
+                self.vista.crear_elemento_tabla_insumos(insumo, alerta_stock=stock_bajo, alerta_cad=caducidad_prox, idx=idx_ui)
             elif codigo_busqueda == 1:
                 idx_ui += 1
-                self.vista.crear_elemento_tabla_por_tipo(insumo, alerta_stock=stock_bajo, idx=idx_ui)
+                self.vista.crear_elemento_tabla_por_tipo(insumo, alerta_stock=stock_bajo, alerta_cad=caducidad_prox, idx=idx_ui)
 
         self.vista.refrescar_pantalla()
         self.vista.mostrar_menu_insumos_prompt()
