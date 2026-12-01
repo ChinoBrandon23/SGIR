@@ -18,6 +18,9 @@ class ControladorRecetas:
         self.formulario = {"ingredientes":[], "instrucciones":[], "item_borrado":False}
         self.ing_idx = {}
 
+        self.ultimo_codigo_busqueda = 0
+        self.ultimo_param_busqueda = None
+
         self.pagina_actual_lista_recetas = 1
         self.pagina_actual_lista_detalles = 1
         self.pagina_actual_lista_insumos_disponibles = 1
@@ -57,7 +60,9 @@ class ControladorRecetas:
             self.recetas_a_mostrar = self.servicio.obtener_recetas()
 
         self.vista.mostrar_todas_recetas(self.pagina_actual_lista_recetas,
-                                         self.obtener_total_paginas_lista_recetas(self.recetas_a_mostrar))
+                                         self.obtener_total_paginas_lista_recetas(self.recetas_a_mostrar),
+                                         self.ultimo_codigo_busqueda,
+                                         self.ultimo_param_busqueda)
 
         if pag_lista_recetas is None:
             pag_lista_recetas, hay_prox_pag = self.paginar_lista_recetas(self.recetas_a_mostrar,
@@ -281,29 +286,45 @@ class ControladorRecetas:
 
                 if len(recetas_encontradas):
                     self.recetas_a_mostrar = recetas_encontradas
-                    self.mostrar_lista_recetas()
+
+                    self.ultimo_codigo_busqueda = 1
+                    self.ultimo_param_busqueda = nombre
                 else:
+                    self.vista.refrescar_pantalla()
                     self.vista.mostrar_mensaje_no_resultados_busqueda_av()
                     self.vista.refrescar_pantalla()
-                    self.vista.mostrar_opciones_busqueda_av_prompt()
 
+                self.mostrar_lista_recetas()
             case "2":
                 # buscar por num porciones
                 num_porciones = self.vista.mostrar_buscar_por_porciones_prompt()
+                resultado_val_porciones = self.validador.validar_editar_porciones(num_porciones)
+
+                while not resultado_val_porciones[0]:
+                    self.vista.mostrar_error_validacion(resultado_val_porciones[1])
+                    num_porciones = self.vista.mostrar_buscar_por_porciones_prompt()
+                    resultado_val_porciones = self.validador.validar_editar_porciones(num_porciones)
+
+                num_porciones = resultado_val_porciones[1]
 
                 recetas_encontradas = self.servicio.obtener_recetas_por_num_porciones(int(num_porciones))
 
                 if len(recetas_encontradas):
                     self.recetas_a_mostrar = recetas_encontradas
-                    self.mostrar_lista_recetas()
+                    self.ultimo_codigo_busqueda = 2
+                    self.ultimo_param_busqueda = num_porciones
                 else:
+                    self.vista.refrescar_pantalla()
                     self.vista.mostrar_mensaje_no_resultados_busqueda_av()
                     self.vista.refrescar_pantalla()
-                    self.vista.mostrar_opciones_busqueda_av_prompt()
 
+                self.mostrar_lista_recetas()
             case "3":
                 # buscar todos (restaurar búsqueda)
                 self.recetas_a_mostrar = self.servicio.obtener_recetas()
+                self.ultimo_codigo_busqueda = 0
+                self.ultimo_param_busqueda = None
+
                 self.mostrar_lista_recetas()
 
             case "4":

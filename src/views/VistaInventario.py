@@ -23,7 +23,7 @@ class VistaInventario(VistaBase):
         super().__init__()
         self.console = console
 
-        self.tabla_inventario = Table(title="Inventario")
+        self.tabla_inventario = Table()
         self.configurar_tabla_insumos()
 
         self.tabla_detalles = Table(title="Detalles")
@@ -31,6 +31,9 @@ class VistaInventario(VistaBase):
 
         self.tabla_busqueda_por_tipo = Table()
         self.configurar_tabla_insumos_por_tipo()
+
+        self.tabla_busqueda_por_marca = Table()
+        self.configurar_tabla_por_marca()
 
         self.input_menu_inventario = InputEmisor()
         self.input_abrir_detalles = InputEmisor()
@@ -61,10 +64,21 @@ class VistaInventario(VistaBase):
         self.resetear_vista()
 
         if codigo_busqueda == 0:
+            self.tabla_inventario.title="Inventario"
             self.layout["main"].update(Align.center(self.tabla_inventario, vertical="top"))
         elif codigo_busqueda == 1:
-            self.tabla_busqueda_por_tipo.title = f"Resultados de búsqueda por tipo: {param_busqueda}"
+            self.tabla_busqueda_por_tipo.title = f"Resultados de búsqueda por tipo de insumo: {param_busqueda}"
             self.layout["main"].update(Align.center(self.tabla_busqueda_por_tipo, vertical="top"))
+        elif codigo_busqueda == 2:
+            self.tabla_inventario.title = f"Resultados de búsqueda por nombre: {param_busqueda}"
+            self.layout["main"].update(Align.center(self.tabla_inventario, vertical="top"))
+        elif codigo_busqueda == 3:
+            self.tabla_busqueda_por_marca.title = f"Resultados de búsqueda por marca: {param_busqueda}"
+            self.layout["main"].update(Align.center(self.tabla_busqueda_por_marca, vertical="top"))
+        elif codigo_busqueda == 4:
+            self.tabla_inventario.title = f"Resultados de búsqueda por alertas"
+            self.layout["main"].update(Align.center(self.tabla_inventario, vertical="top"))
+
         self.mostrar_conteo_paginas(pag_actual, total_pag)
 
     def configurar_tabla_insumos(self):
@@ -102,6 +116,24 @@ class VistaInventario(VistaBase):
 
         self.tabla_busqueda_por_tipo.add_row(str(idx), insumo.nombre, insumo.marca.nombre, str(insumo.umbral),
                                       str(insumo.stock), celda_alerta)
+
+    def configurar_tabla_por_marca(self):
+        columnas = ["#", "Nombre", "Tipo de insumo", "Umbral", "Stock (kg/lt)", "Alertas"]
+
+        for columna in columnas:
+            self.tabla_busqueda_por_marca.add_column(columna)
+
+    def crear_elemento_tabla_por_marca(self, insumo: Insumo, alerta_stock: bool, alerta_cad: bool, idx: int):
+        if alerta_stock:
+            celda_alerta = f"[bold red]:warning: Stock bajo[/bold red]{" " if alerta_cad else ""}"
+        else:
+            celda_alerta = ""
+
+        if alerta_cad:
+            celda_alerta += "[bold orange3]:warning: Caducidad[/bold orange3]"
+
+        self.tabla_busqueda_por_marca.add_row(str(idx), insumo.nombre, insumo.tipo_insumo.nombre,
+                                      str(insumo.umbral), str(insumo.stock), celda_alerta)
 
     def mostrar_detalles_insumo(self, insumo: Insumo | None, pag_actual, total_pag, lista_detalles:list[DetalleCompra], datos_editados):
         self.resetear_vista()
@@ -185,7 +217,7 @@ class VistaInventario(VistaBase):
                     "[1] Por nombre",
                     "[2] Por tipo de insumo",
                     "[3] Por marca",
-                    "[4] Por stock bajo",
+                    "[4] Por alertas",
                     "[5] Mostrar todo",
                     "[6] Volver"]
 
@@ -308,7 +340,7 @@ class VistaInventario(VistaBase):
         consola_size = self.console.size[1]
         size_sin_prompt = consola_size - 6
 
-        lineas_disp = size_sin_prompt - 20
+        lineas_disp = size_sin_prompt - 15
 
         if pag_actual == 1:
             idx_ui = 0
@@ -340,7 +372,7 @@ class VistaInventario(VistaBase):
         consola_size = self.console.size[1]
         size_sin_prompt = consola_size - 6
 
-        lineas_disp = size_sin_prompt - 20
+        lineas_disp = size_sin_prompt - 15
 
         if pag_actual == 1:
             idx_ui = 0
