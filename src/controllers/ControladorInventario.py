@@ -16,6 +16,7 @@ class ControladorInventario:
         self.detalles_insumo_actual = []
         self.formulario = {}
         self.ultimo_param_busqueda = None
+        self.ultimo_codigo_busqueda = 0
 
         self.pagina_actual_lista_inventario = 1
         self.pagina_actual_lista_detalles = 1
@@ -36,12 +37,13 @@ class ControladorInventario:
 
         # para cambiar página
         self.vista.input_menu_inventario.agregar_escuchante(self.cambiar_pagina_lista_inventario)
+        self.vista.input_menu_filtros.agregar_escuchante(self.cambiar_pagina_lista_inventario)
         self.vista.input_menu_detalles.agregar_escuchante(self.cambiar_pagina_lista_detalles)
         self.vista.input_menu_editar_inventario.agregar_escuchante(self.cambiar_pagina_lista_detalles)
         self.vista.input_seleccion_tipo_insumo.agregar_escuchante(self.cambiar_pagina_lista_tipos_insumo)
         self.vista.input_seleccion_marca.agregar_escuchante(self.cambiar_pagina_lista_marcas)
 
-    def mostrar_lista_insumos(self, lista_insumos=None, codigo_busqueda=0):
+    def mostrar_lista_insumos(self, lista_insumos=None):
         """
         Conecta con la capa de servicios para obtener la lista de insumos y crea un elemento de lista para cada una.
         """
@@ -54,7 +56,7 @@ class ControladorInventario:
             self.insumos_a_mostrar = self.servicio.obtener_insumos()
 
         self.vista.mostrar_todos_insumos(self.pagina_actual_lista_inventario, self.obtener_total_paginas_lista_inventario(self.insumos_a_mostrar),
-                                         codigo_busqueda, self.ultimo_param_busqueda)
+                                         self.ultimo_codigo_busqueda, self.ultimo_param_busqueda)
 
         if lista_insumos is None:
             lista_insumos, hay_prox_pag = self.paginar_lista_inventario(self.insumos_a_mostrar, self.pagina_actual_lista_inventario)
@@ -77,12 +79,16 @@ class ControladorInventario:
 
             caducidad_prox = self.servicio.lote_a_expirar(insumo.num)
 
-            if codigo_busqueda == 0:
+            if self.ultimo_codigo_busqueda == 0 or self.ultimo_codigo_busqueda == 2 or self.ultimo_codigo_busqueda == 4:
                 idx_ui += 1
                 self.vista.crear_elemento_tabla_insumos(insumo, alerta_stock=stock_bajo, alerta_cad=caducidad_prox, idx=idx_ui)
-            elif codigo_busqueda == 1:
+            elif self.ultimo_codigo_busqueda == 1:
                 idx_ui += 1
                 self.vista.crear_elemento_tabla_por_tipo(insumo, alerta_stock=stock_bajo, alerta_cad=caducidad_prox, idx=idx_ui)
+            elif self.ultimo_codigo_busqueda == 3:
+                idx_ui += 1
+                self.vista.crear_elemento_tabla_por_marca(insumo, alerta_stock=stock_bajo, alerta_cad=caducidad_prox, idx=idx_ui)
+
 
         self.vista.refrescar_pantalla()
         self.vista.mostrar_menu_insumos_prompt()
@@ -189,6 +195,9 @@ class ControladorInventario:
 
                 if len(resultado_busqueda):
                     self.insumos_a_mostrar = resultado_busqueda
+
+                    self.ultimo_codigo_busqueda = 2
+                    self.ultimo_param_busqueda = nombre
                 else:
                     self.vista.refrescar_pantalla()
                     self.vista.mostrar_mensaje_no_resultados_busqueda_av()
@@ -219,23 +228,25 @@ class ControladorInventario:
 
                 if len(resultado_busqueda):
                     self.insumos_a_mostrar = resultado_busqueda
+
+                    self.ultimo_param_busqueda = dict_tipo_insumo[int(tipo_num)].nombre
+                    self.ultimo_codigo_busqueda = 1
                 else:
                     self.vista.refrescar_pantalla()
                     self.vista.mostrar_mensaje_no_resultados_busqueda_av()
                     self.vista.refrescar_pantalla()
 
-                self.ultimo_param_busqueda = dict_tipo_insumo[int(tipo_num)].nombre
-                self.mostrar_lista_insumos(codigo_busqueda=1)
+                self.mostrar_lista_insumos()
 
             case "3":
                 # buscar por marca
                 marcas_lista = self.servicio.obtener_marcas()
                 opciones_marca = [str(i+1) for i in range(len(marcas_lista))]
 
-                pagina, prox_pag = self.paginar_lista_inventario(marcas_lista, self.pagina_actual_marcas_disp)
-                total_pag = self.obtener_total_paginas_lista_inventario(marcas_lista)
+                pagina, prox_pag = self.paginar_lista_detalles(marcas_lista, self.pagina_actual_marcas_disp)
+                total_pag = self.obtener_total_paginas_detalles(marcas_lista)
 
-                self.vista.mostrar_marcas_disponibles(pagina, self.pagina_actual_tipos_insumo_disp, total_pag)
+                self.vista.mostrar_marcas_disponibles(pagina, self.pagina_actual_marcas_disp, total_pag)
                 self.vista.refrescar_pantalla()
 
                 marca_num = self.vista.mostrar_buscar_por_marca_prompt(opciones_marca)
@@ -246,6 +257,9 @@ class ControladorInventario:
 
                 if len(resultado_busqueda):
                     self.insumos_a_mostrar = resultado_busqueda
+
+                    self.ultimo_codigo_busqueda = 3
+                    self.ultimo_param_busqueda = marcas_lista[int(marca_num) - 1].nombre
                 else:
                     self.vista.refrescar_pantalla()
                     self.vista.mostrar_mensaje_no_resultados_busqueda_av()
@@ -254,11 +268,14 @@ class ControladorInventario:
                 self.mostrar_lista_insumos()
 
             case "4":
-                # buscar por stock bajo
-                resultado_busqueda = self.servicio.obtener_insumos_con_stock_bajo()
+                # buscar por alertas
+                resultado_busqueda = self.servicio.obtener_insumos_con_alerta()
 
                 if len(resultado_busqueda):
                     self.insumos_a_mostrar = resultado_busqueda
+
+                    self.ultimo_codigo_busqueda = 4
+                    self.ultimo_param_busqueda = None
                 else:
                     self.vista.refrescar_pantalla()
                     self.vista.mostrar_mensaje_no_resultados_busqueda_av()
@@ -270,6 +287,9 @@ class ControladorInventario:
             case "5":
                 # mostrar todos los insumos
                 self.insumos_a_mostrar = self.servicio.obtener_insumos()
+
+                self.ultimo_codigo_busqueda = 0
+                self.ultimo_param_busqueda = None
                 self.mostrar_lista_insumos()
 
             case "6":
@@ -476,7 +496,7 @@ class ControladorInventario:
         consola_size = self.vista.console.size[1]
         size_sin_prompt = consola_size - 6
 
-        lineas_disp = size_sin_prompt - 20
+        lineas_disp = size_sin_prompt - 15
 
         idx_inicio = (num_pag - 1) * lineas_disp
         idx_final = idx_inicio + lineas_disp
@@ -522,7 +542,7 @@ class ControladorInventario:
 
                 pagina, hay_sig_pag = self.paginar_lista_detalles(detalles_lista, self.pagina_actual_marcas_disp)
                 total_pag = self.obtener_total_paginas_detalles(detalles_lista)
-                self.vista.mostrar_tipos_insumo_disponibles(pagina, self.pagina_actual_marcas_disp, total_pag)
+                self.vista.mostrar_marcas_disponibles(pagina, self.pagina_actual_marcas_disp, total_pag)
 
         elif mov == ".":
             pagina, sig_pag  = self.paginar_lista_detalles(detalles_lista, self.pagina_actual_marcas_disp)
@@ -532,7 +552,7 @@ class ControladorInventario:
                 self.pagina_actual_marcas_disp += 1
                 pagina, hay_sig_pag = self.paginar_lista_detalles(detalles_lista, self.pagina_actual_marcas_disp)
                 total_pag = self.obtener_total_paginas_detalles(detalles_lista)
-                self.vista.mostrar_tipos_insumo_disponibles(pagina, self.pagina_actual_marcas_disp, total_pag)
+                self.vista.mostrar_marcas_disponibles(pagina, self.pagina_actual_marcas_disp, total_pag)
 
     def obtener_total_paginas_lista_inventario(self, items: list):
         consola_size = self.vista.console.size[1]
@@ -549,7 +569,7 @@ class ControladorInventario:
         consola_size = self.vista.console.size[1]
         size_sin_prompt = consola_size - 6
 
-        lineas_disp = size_sin_prompt - 20
+        lineas_disp = size_sin_prompt - 15
 
         if len(items) == 0:
             return 1
