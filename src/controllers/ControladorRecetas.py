@@ -393,7 +393,7 @@ class ControladorRecetas:
 
                     opciones = [str(i+1) for i in range(len(ing_disponibles))]
 
-                    pagina, prox_pag = self.paginar_lista_recetas(ing_disponibles, self.pagina_actual_lista_insumos_disponibles)
+                    pagina, prox_pag = self.paginar_lista_detalles(ing_disponibles, self.pagina_actual_lista_insumos_disponibles)
                     total_pag = self.obtener_total_paginas_lista_recetas(ing_disponibles)
 
                     self.vista.mostrar_ingredientes_disponibles(pagina, self.pagina_actual_lista_insumos_disponibles, total_pag)
@@ -430,7 +430,7 @@ class ControladorRecetas:
 
                     opciones = [str(i+1) for i in range(len(ing_disponibles))]
 
-                    pagina, prox_pag = self.paginar_lista_recetas(ing_disponibles, self.pagina_actual_lista_recetas_disponibles)
+                    pagina, prox_pag = self.paginar_lista_detalles(ing_disponibles, self.pagina_actual_lista_recetas_disponibles)
                     total_pag = self.obtener_total_paginas_lista_recetas(ing_disponibles)
 
                     self.vista.mostrar_ingredientes_disponibles(pagina, self.pagina_actual_lista_recetas_disponibles, total_pag)
@@ -601,7 +601,7 @@ class ControladorRecetas:
         consola_size = self.vista.console.size[1]
         size_sin_prompt = consola_size - 6
 
-        lineas_disp = size_sin_prompt - 9
+        lineas_disp = size_sin_prompt - 6
 
         idx_inicio = (num_pag - 1) * lineas_disp
         idx_final = idx_inicio + lineas_disp
@@ -683,17 +683,17 @@ class ControladorRecetas:
                 self.vista.mostrar_mensaje_no_pagina_anterior()
             else:
                 self.pagina_actual_lista_insumos_disponibles -= 1
-                pagina, hay_sig_pag = self.paginar_lista_recetas(lista_insumos_filtrados, self.pagina_actual_lista_insumos_disponibles)
+                pagina, hay_sig_pag = self.paginar_lista_detalles(lista_insumos_filtrados, self.pagina_actual_lista_insumos_disponibles)
                 self.vista.mostrar_ingredientes_disponibles(pagina, self.pagina_actual_lista_insumos_disponibles, total_pag)
 
         elif mov == ".":
-            pagina, sig_pag  = self.paginar_lista_recetas(lista_insumos_filtrados, self.pagina_actual_lista_insumos_disponibles)
+            pagina, sig_pag  = self.paginar_lista_detalles(lista_insumos_filtrados, self.pagina_actual_lista_insumos_disponibles)
 
             if sig_pag is False:
                 self.vista.mostrar_mensaje_no_pagina_siguiente()
             else:
                 self.pagina_actual_lista_insumos_disponibles += 1
-                pagina, hay_sig_pag = self.paginar_lista_recetas(lista_insumos_filtrados, self.pagina_actual_lista_insumos_disponibles)
+                pagina, hay_sig_pag = self.paginar_lista_detalles(lista_insumos_filtrados, self.pagina_actual_lista_insumos_disponibles)
                 self.vista.mostrar_ingredientes_disponibles(pagina, self.pagina_actual_lista_insumos_disponibles, total_pag)
 
     def cambiar_pagina_lista_recetas_disponibles(self, mov):
@@ -707,23 +707,23 @@ class ControladorRecetas:
                 self.vista.mostrar_mensaje_no_pagina_anterior()
             else:
                 self.pagina_actual_lista_recetas_disponibles -= 1
-                pagina, hay_sig_pag = self.paginar_lista_recetas(lista_recetas_filtradas, self.pagina_actual_lista_recetas_disponibles)
+                pagina, hay_sig_pag = self.paginar_lista_detalles(lista_recetas_filtradas, self.pagina_actual_lista_recetas_disponibles)
                 self.vista.mostrar_ingredientes_disponibles(pagina, self.pagina_actual_lista_recetas_disponibles, total_pag)
 
         elif mov == ".":
-            pagina, sig_pag = self.paginar_lista_recetas(lista_recetas_filtradas, self.pagina_actual_lista_recetas_disponibles)
+            pagina, sig_pag = self.paginar_lista_detalles(lista_recetas_filtradas, self.pagina_actual_lista_recetas_disponibles)
             if sig_pag is False:
                 self.vista.mostrar_mensaje_no_pagina_siguiente()
             else:
                 self.pagina_actual_lista_recetas_disponibles += 1
-                pagina, hay_sig_pag = self.paginar_lista_recetas(lista_recetas_filtradas, self.pagina_actual_lista_recetas_disponibles)
+                pagina, hay_sig_pag = self.paginar_lista_detalles(lista_recetas_filtradas, self.pagina_actual_lista_recetas_disponibles)
                 self.vista.mostrar_ingredientes_disponibles(pagina, self.pagina_actual_lista_recetas_disponibles, total_pag)
 
     def obtener_total_paginas_lista_recetas(self, items: list):
         consola_size = self.vista.console.size[1]
         size_sin_prompt = consola_size - 6
 
-        lineas_disp = size_sin_prompt - 9
+        lineas_disp = size_sin_prompt - 6
 
         if len(items) == 0:
             return 1
