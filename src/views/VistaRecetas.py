@@ -21,7 +21,7 @@ class VistaRecetas(VistaBase):
         super().__init__()
         self.console = console
 
-        self.tabla_recetas = Table(title="Recetas")
+        self.tabla_recetas = Table()
         self.configurar_tabla_recetas()
 
         self.tabla_ingredientes = Table()
@@ -57,8 +57,15 @@ class VistaRecetas(VistaBase):
 
         self.crear_banda_opciones_principal()
 
-    def mostrar_todas_recetas(self, pag_actual, total_pag):
+    def mostrar_todas_recetas(self, pag_actual, total_pag, codigo_busqueda=0, param_busqueda=None):
         self.resetear_vista()
+
+        if codigo_busqueda == 0:
+            self.tabla_recetas.title="Recetas"
+        elif codigo_busqueda == 1:
+            self.tabla_recetas.title = f"Resultados de búsqueda por nombre: {param_busqueda}"
+        elif codigo_busqueda == 2:
+            self.tabla_recetas.title = f"Resultados de búsqueda por número de porciones: {param_busqueda}"
 
         self.layout["main"].update(Align.center(self.tabla_recetas, vertical="top"))
         self.mostrar_conteo_paginas(pag_actual, total_pag)
