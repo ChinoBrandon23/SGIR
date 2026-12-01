@@ -66,9 +66,20 @@ class InventarioServicio:
         except mysql.connector.Error as err:
             raise IndexError(f'Servicio: Error al consultar insumos. {err}')
 
-    def obtener_insumos_con_stock_bajo(self) -> List[Insumo]:
+    def obtener_insumos_con_alerta(self) -> List[Insumo]:
         try:
-            return self._insumo_dao.obtener_insumo_con_stock_bajo()
+            lista_insumos_alerta = []
+
+            lista_todos_insumos = self.obtener_insumos()
+
+            for insumo in lista_todos_insumos:
+                if not insumo.stock >= insumo.umbral:
+                    lista_insumos_alerta.append(insumo)
+                    continue
+                if self.lote_a_expirar(insumo.num):
+                    lista_insumos_alerta.append(insumo)
+
+            return lista_insumos_alerta
         except mysql.connector.Error as err:
             raise IndexError(f'Servicio: Error al consultar insumos. {err}')
 
