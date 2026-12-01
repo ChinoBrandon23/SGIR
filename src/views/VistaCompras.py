@@ -185,7 +185,7 @@ class VistaCompras(VistaBase):
     def mostrar_prompt_sugerencia_orden_compra(self):
         self.refrescar_pantalla()
         self.input_menu_sugerencias.imprimir("Selecciona una opción o cambia de página [',' '.']",
-                                         choices=["1", ",", "."],
+                                         choices=["1", "2", ",", "."],
                                          show_choices=False)
 
         if self.input_menu_sugerencias.user_input == "," or self.input_menu_sugerencias.user_input == ".":
@@ -396,7 +396,8 @@ class VistaCompras(VistaBase):
     def crear_banda_opciones_sugerencia_compras(self):
         opciones_columna = Columns()
         opciones = ["[bold yellow]Opciones:[/bold yellow]",
-                    "[1] Volver a compras"]
+                    "[1] Guardar como PDF",
+                    "[2] Volver a compras"]
 
         opciones_columna.expand = True
 
@@ -1024,6 +1025,21 @@ class VistaCompras(VistaBase):
         self.refrescar_pantalla()
         respuesta = Prompt.ask("[bold blue]Para utilizar el insumo existente presione 'S', para cancelar la operación presione 'N'[/bold blue]", choices=["S", "N"], show_choices=False)
         return respuesta
+
+    def mostrar_mensaje_sugerencia_no_elementos(self):
+        self.refrescar_pantalla()
+        rich.print("[bold blue]Aviso: Actualmente no hay sugerencias de compra, volviendo al menú anterior...[/bold blue]")
+        time.sleep(3)
+
+    def mostrar_mensaje_pdf_guardado(self):
+        self.refrescar_pantalla()
+        rich.print("[bold yellow]Lista de compras guardada con éxito en folder documentos[/bold yellow]")
+        time.sleep(3)
+
+    def mostrar_mensaje_pdf_error_guardado(self):
+        self.refrescar_pantalla()
+        rich.print("[bold red]Error: La lista de compra no se ha podido guardar[/bold red]")
+        time.sleep(3)
 
     def refrescar_pantalla(self):
         try:
