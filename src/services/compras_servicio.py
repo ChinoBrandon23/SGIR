@@ -1,12 +1,24 @@
+import getpass
+import locale
+import os.path
+from sys import platform
+import ctypes
+# import msvcrt
+import time
 
 import mysql.connector
 from mysql.connector import Error
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.pagesizes import LETTER
+from reportlab.platypus import Table, Paragraph, SimpleDocTemplate
+
 from daos.insumo_dao import InsumoDAO
 from daos.compra_dao import CompraDAO
 from models.insumo import Insumo
 from models.compra import Compra
 from models.marca import Marca
 from models.proveedor import Proveedor
+from views.clases_personalizadas.CheckBoxPDF import CheckBoxPDF
 
 from datetime import date, datetime
 from typing import List, Any
@@ -353,3 +365,92 @@ class CompraServicio:
             return datetime.strptime(fecha_str, '%d-%m-%Y').strftime('%Y-%m-%d')
         except ValueError:
             return fecha_str
+
+    def crear_guardar_pdf_orden_compras(self, orden_compras:list[dict[str, Any]]):
+        fecha = datetime.strftime(datetime.today(), "%d-%m-%Y")
+
+        num_copia = ""
+        nombre_doc = f"/compras_sug_{fecha.replace("-","_")}{num_copia}.pdf"
+        usuario_pc = getpass.getuser()
+        path_doc = ""
+
+        # checa el os para construir el path donde se va a guardar, por default es en la carpeta de documentos
+        try:
+            if platform == "linux":
+                idioma_os = str(os.getenv('LANG'))
+                documentos_folder_nombre = ""
+
+                if idioma_os[:2] == "es":
+                    documentos_folder_nombre = "Documentos"
+                else:
+                    documentos_folder_nombre = "Documents"
+
+                if not os.path.exists(f"/home/{usuario_pc}/{documentos_folder_nombre}/SOGIR"):
+                    os.mkdir(f"/home/{usuario_pc}/{documentos_folder_nombre}/SOGIR")
+
+                path_doc = f"/home/{usuario_pc}/{documentos_folder_nombre}/SOGIR"
+
+            elif platform == "win32":
+                windll = ctypes.windll.kernel32
+                windll.GetUserDefaultUILanguage()
+                documentos_folder_nombre = ""
+                usuarios_folder_nombre = ""
+
+                if locale.windows_locale[windll.GetUserDefaultUILanguage()][:2] == "es":
+                    documentos_folder_nombre = "Documentos"
+                    usuarios_folder_nombre = "Usuarios"
+                else:
+                    usuarios_folder_nombre = "Users"
+                    documentos_folder_nombre = "Documents"
+
+                if not os.path.exists(f"C:/{usuarios_folder_nombre}/{usuario_pc}/{documentos_folder_nombre}/SOGIR"):
+                    os.mkdir(f"C:/{usuarios_folder_nombre}/{usuario_pc}/{documentos_folder_nombre}/SOGIR")
+
+                path_doc = f"C:/{usuarios_folder_nombre}/{usuario_pc}/{documentos_folder_nombre}/SOGIR"
+
+            # Para que no se reescriba el archivo cuando tenga el mismo nombre, checa si ya existe y si es así,
+            # agrega el número de instancia que es. Por ejemplo: compras_sug_11_30_2026(2)
+            while os.path.exists(f"{path_doc}{nombre_doc}"):
+                if num_copia == "":
+                    num_copia = "1"
+                else:
+                    num_copia = str(int(num_copia) + 1)
+
+                nombre_doc = f"/compras_sug_{fecha.replace("-","_")}({num_copia}).pdf"
+
+            path_doc += nombre_doc
+
+            documento = SimpleDocTemplate(filename=path_doc,
+                                          rightMargin=72, leftMargin=72, topMargin=72, bottomMargin=72,
+                                          pagesize=LETTER)
+
+            elementos_doc = []
+            datos_tabla = []
+
+            encabezados = ["", "Insumo", "Cantidad\nen kg/lt", "Prioridad"]
+            datos_tabla.append(encabezados)
+
+            estilo_titulo_doc = ParagraphStyle(name="titulo" ,fontName="Helvetica-bold", fontSize=14, alignment=1)
+            titulo_doc = Paragraph(f"Lista de compras sugeridas {fecha}", style=estilo_titulo_doc)
+            elementos_doc.append(titulo_doc)
+            elementos_doc.append(Paragraph("<br></br><br></br>"))
+
+
+            for compra in orden_compras:
+                datos_tabla.append([CheckBoxPDF(""),
+                                    Paragraph(compra["insumo"].nombre),
+                                    Paragraph(f"{compra["cantidad_sugerida"]}"),
+                                    Paragraph(f"{compra["prioridad"]}")])
+
+            tabla = Table(datos_tabla, colWidths=[20, ((LETTER[0] - 288 - 20) / 4) * 2, ((LETTER[0] - 288 - 20) / 4),
+                                                  ((LETTER[0] - 288 - 20) / 4)], rowHeights=36)
+            elementos_doc.append(tabla)
+
+            documento.build(elementos_doc)
+        except FileNotFoundError, Exception:
+            # no estoy segura de qué tantas excepciones puedan salir de la libreria y modulos que estoy usando
+            # y aparte el usuario no puede hacer nada con la información del error,
+            # entonces lo dejo así que maneje cualquier excepción igual
+            return 1
+
+        return 0
