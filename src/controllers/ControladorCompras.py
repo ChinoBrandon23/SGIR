@@ -280,8 +280,15 @@ class ControladorCompras:
 
                 self.vista.mostrar_sugerencia_orden_compra(pagina, self.pagina_actual_sugerencias, total_pag)
                 self.vista.crear_banda_opciones_sugerencia_compras()
-                self.vista.refrescar_pantalla()
-                self.vista.mostrar_prompt_sugerencia_orden_compra()
+
+                if len(sugerencias) > 0:
+                    self.vista.refrescar_pantalla()
+                    self.vista.mostrar_prompt_sugerencia_orden_compra()
+                else:
+                    self.vista.refrescar_pantalla()
+                    self.vista.mostrar_mensaje_sugerencia_no_elementos()
+                    self.mostrar_lista_compras()
+
             case "m":
                 # cancela la edicion actual antes de volver al menu principal
                 self.cancelar_edicion_actual()
@@ -373,6 +380,24 @@ class ControladorCompras:
     def evaluar_seleccion_menu_sugerencias(self, seleccion):
         match seleccion:
             case "1":
+                # crea y guarda el pdf de la sugerencia de compra
+                sugerencias = self.servicio_compra.obtener_orden_compras()
+                resultado = self.servicio_compra.crear_guardar_pdf_orden_compras(sugerencias)
+
+                if resultado == 0:
+                    self.vista.mostrar_mensaje_pdf_guardado()
+                else:
+                    self.vista.mostrar_mensaje_pdf_error_guardado()
+
+                pagina, prox_pag = self.paginar_lista_detalles(sugerencias, self.pagina_actual_sugerencias)
+                total_pag = self.obtener_total_paginas_detalles(sugerencias)
+
+                self.vista.mostrar_sugerencia_orden_compra(pagina, self.pagina_actual_sugerencias, total_pag)
+                self.vista.crear_banda_opciones_sugerencia_compras()
+                self.vista.refrescar_pantalla()
+                self.vista.mostrar_prompt_sugerencia_orden_compra()
+            case "2":
+                # volver al menú
                 self.mostrar_lista_compras()
 
     def evaluar_seleccion_menu_editar(self, seleccion):
